@@ -42,6 +42,7 @@ The objective is to demonstrate the practical responsibilities of a Tier 1 Help 
 - [Identity and Access Management](#identity-and-access-management)
 - [File Sharing and Permissions](#file-sharing-and-permissions)
 - [Endpoint Management with Action1](#endpoint-management-with-action1)
+- [Windows 11 Disk Expansion](#windows-11-disk-expansion)
 - [Commands and Tools](#commands-and-tools)
 - [Key Lessons Learned](#key-lessons-learned)
 - [Future Improvements](#future-improvements)
@@ -63,6 +64,8 @@ The objective is to demonstrate the practical responsibilities of a Tier 1 Help 
 | Vulnerability Management | Vulnerable software identification and endpoint security assessment |
 | Patch Management | Update deployment configuration, automation, approval and reboot settings |
 | Virtualization | Oracle VirtualBox, virtual networking, virtual machine configuration |
+| Disk Management | GPT partition layout, recovery partition relocation, NTFS volume expansion |
+| System Recovery | VirtualBox snapshots, BitLocker status checks, Windows Recovery Environment verification |
 | Troubleshooting | Problem identification, investigation, remediation and verification |
 | Documentation | Technical reporting, screenshot evidence and support case documentation |
 
@@ -98,6 +101,8 @@ The objective is to demonstrate the practical responsibilities of a Tier 1 Help 
 - Command Prompt
 - Windows Task Manager
 - Action1 Endpoint Management
+- GParted Live and DiskPart
+- BitLocker and Windows Recovery Environment (WinRE)
 - Oracle VirtualBox
 
 ---
@@ -168,6 +173,7 @@ Each support case contains a detailed investigation, configuration evidence, tro
 | [04 - Employee Offboarding](cases/04-offboarding.md) | Disable access for a departing employee | Disabled the account and reviewed remaining group memberships |
 | [05 - Endpoint Management](cases/05-action1.md) | Assess endpoint security and update compliance | Verified agent connectivity, reviewed vulnerabilities and exported an asset inventory |
 | [06 - Shared Folder Access](cases/06-file-sharing.md) | Provide department-specific access to shared resources | Configured group-based permissions, mapped a network drive and verified folder access |
+| [07 - Windows 11 Disk Expansion](cases/07-disk-expansion.md) | Why did C: stay at 18.84 GB after I expanded the virtual disk to 80 GB? | Moved the recovery partition, extended C: to 79 GB and verified that Windows Recovery remained enabled. |
 
 ---
 
@@ -547,6 +553,32 @@ I generated and exported a Managed Endpoints inventory report in HTML format for
 
 ---
 
+## Windows 11 Disk Expansion
+
+I encountered this issue on my lab workstation outside the ten training modules. Even after I expanded the virtual disk to 80 GB, Windows showed just **125.3 MB free** on C: after cleanup.
+
+### Diagnosis
+
+DiskPart showed that Windows recognized the larger disk. The recovery partition sat between C: and 60.29 GiB of unallocated space. Windows needed that space directly after C: to extend the volume.
+
+### Resolution
+
+I checked BitLocker and Windows Recovery, took a VirtualBox snapshot and started GParted Live through the UEFI Boot Manager. I corrected the GPT layout and moved the recovery partition to the end of the disk. Back in Windows, I used DiskPart to extend C:.
+
+| Before the move | After the move |
+|---|---|
+| ![Recovery partition between C: and the unallocated space](evidence/disk07-before.png) | ![Free space immediately after the Windows partition](evidence/disk07-after.png) |
+
+### Verification
+
+DiskPart reported a healthy **79 GB** boot volume, up from **18.84 GB**. I ran `reagentc /info` and confirmed that Windows Recovery remained enabled on partition 4.
+
+![DiskPart reports a healthy 79 GB C: drive and Windows Recovery is enabled on partition 4](evidence/disk07-result.png)
+
+[View Full Investigation](cases/07-disk-expansion.md)
+
+---
+
 ## Commands and Tools
 
 The following commands are relevant to the troubleshooting and administration performed throughout the lab.
@@ -564,6 +596,11 @@ The following commands are relevant to the troubleshooting and administration pe
 | `whoami` | Identify the current authenticated user |
 | `gpupdate /force` | Refresh Group Policy settings |
 | `gpresult /r` | Review applied Group Policy settings |
+| `fsutil volume diskfree C:` | Measure free space inside the Windows volume |
+| `manage-bde -status C:` | Check BitLocker encryption, protection and lock status |
+| `reagentc /info` | Check the Windows Recovery status and partition location |
+| `list disk`, `list volume`, `list partition` | Compare disk capacity, volume size and partition order in DiskPart |
+| `extend` | Expand the selected DiskPart volume into adjacent unallocated space |
 
 ---
 
@@ -571,6 +608,7 @@ The following commands are relevant to the troubleshooting and administration pe
 
 ### Troubleshooting
 
+- When a virtual disk grows but C: stays the same size, check where the unallocated space sits before deleting files.
 - Successful connectivity in one direction does not guarantee bidirectional communication.
 - Firewall configurations can affect connectivity even when IP settings are correct.
 - Authentication errors require reviewing the exact Windows error message before taking corrective action.
