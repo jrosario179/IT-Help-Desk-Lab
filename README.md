@@ -11,7 +11,7 @@
 **Certifications:** CompTIA Security+  
 **Project Type:** IT Support | Systems Administration | Cybersecurity  
 **Environment:** Oracle VirtualBox  
-**Project Status:** In Progress (7/10 Modules)
+**Project Status:** In Progress (8/10 Modules)
 
 [GitHub Profile](https://github.com/jrosario179) • [Wazuh SOC Home Lab](https://github.com/jrosario179/Wazuh-SOC-Home-Lab)
 
@@ -57,7 +57,7 @@ The objective is to demonstrate the practical responsibilities of a Tier 1 Help 
 | Active Directory | Domain deployment, user creation, account administration, security groups |
 | Windows Administration | Windows Server 2022, Windows 11, domain integration |
 | Identity and Access Management | Account lockouts, account disablement, logon restrictions, group-based access |
-| Group Policy | Password policies, account lockout policies, domain policy configuration |
+| Group Policy | Password policies, account lockout policies, domain policy configuration, OU targeting and user policy verification |
 | Networking | IPv4 addressing, DNS configuration, connectivity testing, firewall troubleshooting |
 | File Services | SMB file sharing, NTFS permissions, network drive mapping |
 | Endpoint Management | Action1 agent deployment, endpoint inventory, device monitoring |
@@ -153,11 +153,11 @@ Action1 provides centralized endpoint visibility and patch management capabiliti
 | 05 | Group Policy, password policies and account lockouts | ✅ Completed |
 | 06 | Action1 patch management, reporting and auditing | ✅ Completed |
 | 07 | File sharing, NTFS permissions and security groups | ✅ Completed |
-| 08 | Group Policy and desktop experience management | ⏳ Planned |
+| 08 | Group Policy and desktop experience management | ✅ Completed |
 | 09 | Advanced security groups, permissions and account restrictions | ⏳ Planned |
 | 10 | Action1 Active Directory deployment, asset and CVE management | ⏳ Planned |
 
-**Overall Progress:** 70%
+**Overall Progress:** 80%
 
 ---
 
@@ -174,6 +174,7 @@ Each support case contains a detailed investigation, configuration evidence, tro
 | [05 - Endpoint Management](cases/05-action1.md) | Assess endpoint security and update compliance | Verified agent connectivity, reviewed vulnerabilities and exported an asset inventory |
 | [06 - Shared Folder Access](cases/06-file-sharing.md) | Provide department-specific access to shared resources | Configured group-based permissions, mapped a network drive and verified folder access |
 | [07 - Windows 11 Disk Expansion](cases/07-disk-expansion.md) | Why did C: stay at 18.84 GB after I expanded the virtual disk to 80 GB? | Moved the recovery partition, extended C: to 79 GB and verified that Windows Recovery remained enabled. |
+| [08 - Group Policy Scope](cases/08-group-policy.md) | Could I restrict Control Panel for employees on a shared workstation? | Windows blocked Marc in Employees and allowed Kevin in Users. |
 
 ---
 
@@ -256,6 +257,16 @@ Bidirectional connectivity was restored during retesting, and the Windows 11 wor
 ---
 
 ## Group Policy Management
+
+### Control Panel access by user
+
+I linked **User Desktop Restrictions** to the Employees organizational unit and checked each account with `gpresult /scope user /r`. On the same Windows 11 workstation, Marc received the restriction and Kevin retained access.
+
+| Marc · Employees OU | Kevin · Users container |
+|---|---|
+| ![Windows blocked Marc from opening Control Panel](evidence/gpo08-blocked.png) | ![Kevin opened Control Panel](evidence/gpo08-allowed.png) |
+
+[Compare both policy reports in Case 08](cases/08-group-policy.md)
 
 I used the Group Policy Management Console to configure and investigate domain-wide password and authentication policies.
 
@@ -595,6 +606,7 @@ The following commands are relevant to the troubleshooting and administration pe
 | `net accounts /domain` | Verify domain password and lockout policies |
 | `whoami` | Identify the current authenticated user |
 | `gpupdate /force` | Refresh Group Policy settings |
+| `gpresult /scope user /r` | Compare applied user policies across domain accounts |
 | `gpresult /r` | Review applied Group Policy settings |
 | `fsutil volume diskfree C:` | Measure free space inside the Windows volume |
 | `manage-bde -status C:` | Check BitLocker encryption, protection and lock status |
@@ -639,9 +651,7 @@ The following commands are relevant to the troubleshooting and administration pe
 
 ## Future Improvements
 
-- [ ] Configure additional Group Policy Objects.
-- [ ] Manage user desktop restrictions through Group Policy.
-- [ ] Create and manage organizational units.
+- [ ] Compare Windows Settings access for Marc and Kevin.
 - [ ] Test additional department-based security groups.
 - [ ] Verify file creation and modification permissions.
 - [ ] Test access using a nonmember account.
