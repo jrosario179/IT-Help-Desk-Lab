@@ -1,13 +1,13 @@
 [Back to the lab](../README.md)
 
-# 08 · Why could Kevin open Control Panel when Marc couldn't?
+# 08 · How the Employees OU changed one Windows desktop
 
-On December 24, 2026, I tested two domain accounts on the same Windows 11 workstation. Both received policy information from `NY-DC-01.jrosa.com`. Only Marc received the restriction.
+On December 24, 2026, I tested two domain accounts on the same Windows 11 workstation. Both received policy information from `NY-DC-01.jrosa.com`. Only Marc received the User Desktop Restrictions policy.
 
-| Account | Active Directory location | Applied user GPOs | Control Panel |
-|---|---|---|---|
-| Marc | Employees organizational unit | User Desktop Restrictions | Blocked |
-| Kevin | Users container | None listed | Opened |
+| Account | Active Directory location | Control Panel | Shut down and Restart | Wallpaper |
+|---|---|---|---|---|
+| Marc | Employees organizational unit | Blocked | Absent from Start power menu | Penguin |
+| Kevin | Users container | Opened | Available | Original coastal image |
 
 ## Configure the restriction
 
@@ -55,6 +55,40 @@ When I ran `control`, Kevin could open Control Panel.
 
 ![Control Panel opens in category view for Kevin](../evidence/gpo08-allowed.png)
 
+## Compare power options
+
+In the same GPO, I opened **User Configuration → Policies → Administrative Templates → Start Menu and Taskbar**. I enabled **Remove and prevent access to the Shut Down, Restart, Sleep, and Hibernate commands**.
+
+![Enabled policy for power commands](../evidence/gpo08-commands.png)
+
+Marc’s Start power menu showed only **Lock**.
+
+![Marc’s Start power menu showing Lock](../evidence/gpo08-power-marc.png)
+
+In Kevin’s session, the **Shut down or sign out** submenu still offered **Sign out**, **Shut down**, and **Restart**.
+
+![Kevin’s available shutdown and restart commands](../evidence/gpo08-power-kevin.png)
+
+I checked the commands visible in those menus. Other ways of shutting down Windows were outside the test.
+
+## Deploy the wallpaper from NETLOGON
+
+I first checked that Marc could reach the wallpaper on the server. This let me verify file access separately from Group Policy.
+
+![File Explorer lists example-wallpaper.jpg in the NETLOGON Wallpapers folder](../evidence/gpo08-share.png)
+
+I opened **User Configuration → Policies → Administrative Templates → Desktop → Desktop** and enabled **Desktop Wallpaper**. I entered `\\NY-DC-01\NETLOGON\Wallpapers\example-wallpaper.jpg` and selected **Fill**.
+
+| Enable the policy | Set the image and style |
+|---|---|
+| ![Enabled policy before entering the path](../evidence/gpo08-enable.png) | ![Wallpaper path entered and Fill selected](../evidence/gpo08-fill.png) |
+
+After refreshing policy and signing back in, I compared the desktops on the same workstation.
+
+| Marc · Employees OU | Kevin · Users container |
+|---|---|
+| ![Marc’s desktop displaying the penguin wallpaper](../evidence/gpo08-desktop-marc.png) | ![Kevin’s original coastal wallpaper](../evidence/gpo08-desktop-kevin.png) |
+
 ## What the test established
 
-The two results matched the intended scope. Checking both the policy report and the application showed which account received the GPO and what changed for that user. I tested opening Control Panel only. Windows Settings and changes requiring administrator rights remain untested.
+Marc received the desktop changes while Kevin retained his previous settings. Comparing the user policy reports with the visible results helped me distinguish a user restriction from a workstation-wide problem. I did not separately test Windows Settings or changes requiring administrator rights.
