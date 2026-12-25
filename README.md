@@ -5,13 +5,14 @@
 ![Active Directory](https://img.shields.io/badge/Active_Directory-AD_DS-blue)
 ![Action1](https://img.shields.io/badge/Action1-Endpoint_Management-green)
 ![VirtualBox](https://img.shields.io/badge/VirtualBox-Virtualization-183A61?logo=virtualbox)
+![Jira](https://img.shields.io/badge/Jira-Service_Management-0052CC)
 ![Status](https://img.shields.io/badge/Status-In_Progress-orange)
 
 **Author:** Jeffrey Rosario  
 **Certifications:** CompTIA Security+  
 **Project Type:** IT Support | Systems Administration | Cybersecurity  
 **Environment:** Oracle VirtualBox  
-**Project Status:** In Progress (8/10 Modules)
+**Project Status:** In Progress (9/10 Modules)
 
 [GitHub Profile](https://github.com/jrosario179) • [Wazuh SOC Home Lab](https://github.com/jrosario179/Wazuh-SOC-Home-Lab)
 
@@ -67,6 +68,7 @@ The objective is to demonstrate the practical responsibilities of a Tier 1 Help 
 | Disk Management | GPT partition layout, recovery partition relocation, NTFS volume expansion |
 | System Recovery | VirtualBox snapshots, BitLocker status checks, Windows Recovery Environment verification |
 | Troubleshooting | Problem identification, investigation, remediation and verification |
+| Service management | Jira queues, prioritization, internal notes, customer replies and resolution tracking |
 | Documentation | Technical reporting, screenshot evidence and support case documentation |
 
 ---
@@ -99,6 +101,7 @@ The objective is to demonstrate the practical responsibilities of a Tier 1 Help 
 - Windows Defender Firewall
 - Windows PowerShell
 - Command Prompt
+- Jira Service Management and Windows Event Viewer
 - Windows Task Manager
 - Action1 Endpoint Management
 - GParted Live and DiskPart
@@ -154,10 +157,10 @@ Action1 provides centralized endpoint visibility and patch management capabiliti
 | 06 | Action1 patch management, reporting and auditing | ✅ Completed |
 | 07 | File sharing, NTFS permissions and security groups | ✅ Completed |
 | 08 | Group Policy and desktop experience management | ✅ Completed |
-| 09 | Advanced security groups, permissions and account restrictions | ⏳ Planned |
+| 09 | Jira Service Management, account recovery, permissions and onboarding | ✅ Completed |
 | 10 | Action1 Active Directory deployment, asset and CVE management | ⏳ Planned |
 
-**Overall Progress:** 80%
+**Overall Progress:** 90%
 
 ---
 
@@ -174,7 +177,18 @@ Each support case contains a detailed investigation, configuration evidence, tro
 | [05 - Endpoint Management](cases/05-action1.md) | Assess endpoint security and update compliance | Verified agent connectivity, reviewed vulnerabilities and exported an asset inventory |
 | [06 - Shared Folder Access](cases/06-file-sharing.md) | Provide department-specific access to shared resources | Configured group-based permissions, mapped a network drive and verified folder access |
 | [07 - Windows 11 Disk Expansion](cases/07-disk-expansion.md) | Why did C: stay at 18.84 GB after I expanded the virtual disk to 80 GB? | Moved the recovery partition, extended C: to 79 GB and verified that Windows Recovery remained enabled. |
-| [08 - Group Policy Scope](cases/08-group-policy.md) | How did the Employees OU affect the same workstation for two users? | Only Marc received the Control Panel restriction, limited power menu and assigned wallpaper. |
+| [08 - Group Policy Scope](cases/08-group-policy.md) | How did the Employees OU affect the same workstation for two users? | Of the two accounts tested, only Marc received the Control Panel restriction, limited power menu and assigned wallpaper. |
+| [09 - Jira Service Management](cases/09-jira-service-management.md) | Two access incidents and a new hire request | Restored Kevin’s sign-in and folder access, then provisioned and tested Daniel’s account. |
+
+### Jira ticket walkthroughs
+
+I used one Jira account to simulate employees, HR and the service desk. Each ticket pairs the customer’s request with the technical checks I used to decide when to resolve it.
+
+| Ticket | Decisive check | Resolution |
+|---|---|---|
+| [IT-1 · Account lockout](cases/09-jira-service-management.md#it-1-account-lockout) | Event 4740 identified Kevin’s workstation. A fresh sign-in confirmed recovery. | Fixed |
+| [IT-2 · Folder access](cases/09-jira-service-management.md#it-2-folder-access) | TCP 445 was reachable. I traced the denial to group membership and tested a disposable file. | Fixed |
+| [IT-3 · Employee onboarding](cases/09-jira-service-management.md#it-3-employee-onboarding) | Daniel’s policy report showed both the expected user policy and Tech membership. | Done |
 
 ---
 
@@ -266,7 +280,7 @@ I linked **User Desktop Restrictions** to the Employees organizational unit and 
 |---|---|
 | ![Windows blocked Marc from opening Control Panel](evidence/gpo08-blocked.png) | ![Kevin opened Control Panel](evidence/gpo08-allowed.png) |
 
-Marc’s Start power menu showed only **Lock**. Kevin still had **Shut down** and **Restart**. I also assigned a penguin wallpaper through NETLOGON using the **Fill** style. Kevin kept his original coastal image.
+Marc’s Start power menu showed only **Lock**. Kevin still had **Shut down** and **Restart**. I also assigned a penguin wallpaper through NETLOGON using the **Center** style. Kevin kept his original coastal image.
 
 [View the policy settings and compare both desktops in Case 08](cases/08-group-policy.md)
 
@@ -437,7 +451,7 @@ Provide an employee with access to a department-specific shared folder while res
 
 *Advanced NTFS permissions configured for the Tech security group.*
 
-The lab used Full Control at the NTFS level. A production deployment would require evaluating whether narrower permissions, such as Modify, satisfy the department's requirements.
+Case 06 used Full Control. In [IT-2](cases/09-jira-service-management.md#it-2-folder-access), I reduced the Tech group’s NTFS rights to Modify and tested file operations as Kevin.
 
 ### Access Validation
 
@@ -447,7 +461,7 @@ The lab used Full Control at the NTFS level. A production deployment would requi
 | `\\NY-DC-01\Tech` | ✅ Access Granted |
 | Mapped Network Drive Z: | ✅ Connected |
 | Access Following Group Assignment | ✅ Verified |
-| File Creation and Modification | Pending testing |
+| File Creation and Modification | Tested as Kevin in IT-2 |
 
 | Restricted Parent Share | Authorized Department Share |
 |---|---|
@@ -606,6 +620,8 @@ The following commands are relevant to the troubleshooting and administration pe
 | `net use` | Verify network connections and mapped drives |
 | `New-NetFirewallRule` | Configure Windows Firewall rules |
 | `net accounts /domain` | Verify domain password and lockout policies |
+| `Test-NetConnection NY-DC-01 -Port 445` | Test TCP connectivity to the SMB service |
+| `Get-SmbShare` and `Get-SmbShareAccess` | Match share names to local paths and review access rules |
 | `whoami` | Identify the current authenticated user |
 | `gpupdate /force` | Refresh Group Policy settings |
 | `gpresult /scope user /r` | Compare applied user policies across domain accounts |
@@ -655,8 +671,8 @@ The following commands are relevant to the troubleshooting and administration pe
 
 - [ ] Compare Windows Settings access for Marc and Kevin.
 - [ ] Test additional department-based security groups.
-- [ ] Verify file creation and modification permissions.
-- [ ] Test access using a nonmember account.
+- [x] Verify file creation and modification permissions with Kevin.
+- [x] Compare Kevin’s access before and after restoring Tech membership.
 - [ ] Configure and verify file access auditing.
 - [ ] Verify effective domain account lockout settings.
 - [ ] Complete advanced Action1 deployment exercises.

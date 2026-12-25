@@ -77,7 +77,7 @@ I first checked that Marc could reach the wallpaper on the server. This let me v
 
 ![File Explorer lists example-wallpaper.jpg in the NETLOGON Wallpapers folder](../evidence/gpo08-share.png)
 
-I opened **User Configuration → Policies → Administrative Templates → Desktop → Desktop** and enabled **Desktop Wallpaper**. I entered `\\NY-DC-01\NETLOGON\Wallpapers\example-wallpaper.jpg` and selected **Fill**.
+I opened **User Configuration → Policies → Administrative Templates → Desktop → Desktop** and enabled **Desktop Wallpaper**. I entered `\\NY-DC-01\NETLOGON\Wallpapers\example-wallpaper.jpg` and used **Center** for the final deployment. The setup screenshot below shows an earlier **Fill** selection. The [policy report from Case 09](../evidence/case-09/it-3/08-policy-settings.png) confirms the final style.
 
 | Enable the policy | Set the image and style |
 |---|---|
