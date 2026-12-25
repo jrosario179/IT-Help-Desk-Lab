@@ -174,7 +174,7 @@ Each support case contains a detailed investigation, configuration evidence, tro
 | [05 - Endpoint Management](cases/05-action1.md) | Assess endpoint security and update compliance | Verified agent connectivity, reviewed vulnerabilities and exported an asset inventory |
 | [06 - Shared Folder Access](cases/06-file-sharing.md) | Provide department-specific access to shared resources | Configured group-based permissions, mapped a network drive and verified folder access |
 | [07 - Windows 11 Disk Expansion](cases/07-disk-expansion.md) | Why did C: stay at 18.84 GB after I expanded the virtual disk to 80 GB? | Moved the recovery partition, extended C: to 79 GB and verified that Windows Recovery remained enabled. |
-| [08 - Group Policy Scope](cases/08-group-policy.md) | Could I restrict Control Panel for employees on a shared workstation? | Windows blocked Marc in Employees and allowed Kevin in Users. |
+| [08 - Group Policy Scope](cases/08-group-policy.md) | How did the Employees OU affect the same workstation for two users? | Only Marc received the Control Panel restriction, limited power menu and assigned wallpaper. |
 
 ---
 
@@ -258,7 +258,7 @@ Bidirectional connectivity was restored during retesting, and the Windows 11 wor
 
 ## Group Policy Management
 
-### Control Panel access by user
+### Desktop policies by user
 
 I linked **User Desktop Restrictions** to the Employees organizational unit and checked each account with `gpresult /scope user /r`. On the same Windows 11 workstation, Marc received the restriction and Kevin retained access.
 
@@ -266,7 +266,9 @@ I linked **User Desktop Restrictions** to the Employees organizational unit and 
 |---|---|
 | ![Windows blocked Marc from opening Control Panel](evidence/gpo08-blocked.png) | ![Kevin opened Control Panel](evidence/gpo08-allowed.png) |
 
-[Compare both policy reports in Case 08](cases/08-group-policy.md)
+Marc’s Start power menu showed only **Lock**. Kevin still had **Shut down** and **Restart**. I also assigned a penguin wallpaper through NETLOGON using the **Fill** style. Kevin kept his original coastal image.
+
+[View the policy settings and compare both desktops in Case 08](cases/08-group-policy.md)
 
 I used the Group Policy Management Console to configure and investigate domain-wide password and authentication policies.
 
