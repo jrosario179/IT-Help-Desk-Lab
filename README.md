@@ -1,4 +1,4 @@
-# IT Help Desk Home Lab | Active Directory & Action1
+# IT Help Desk Home Lab | Active Directory, Jira & Action1
 
 ![Windows Server](https://img.shields.io/badge/Windows_Server-2022-0078D6?logo=windows)
 ![Windows 11](https://img.shields.io/badge/Windows-11-0078D4?logo=windows)
@@ -6,19 +6,21 @@
 ![Action1](https://img.shields.io/badge/Action1-Endpoint_Management-green)
 ![VirtualBox](https://img.shields.io/badge/VirtualBox-Virtualization-183A61?logo=virtualbox)
 ![Jira](https://img.shields.io/badge/Jira-Service_Management-0052CC)
-![Status](https://img.shields.io/badge/Status-In_Progress-orange)
+![Status](https://img.shields.io/badge/Status-Complete-brightgreen)
 
 **Author:** Jeffrey Rosario  
 **Certifications:** CompTIA Security+  
 **Project Type:** IT Support | Systems Administration | Cybersecurity  
 **Environment:** Oracle VirtualBox  
-**Project Status:** In Progress (9/10 Modules)
+**Project Status:** Complete (10/10 Modules)
 
 [GitHub Profile](https://github.com/jrosario179) • [Wazuh SOC Home Lab](https://github.com/jrosario179/Wazuh-SOC-Home-Lab)
 
 ---
 
 ## Project Overview
+
+**Start here** · [Investigate three Jira tickets](cases/09-jira-service-management.md) · [Compare two users’ desktop policies](cases/08-group-policy.md) · [Review the Action1 deployment](cases/10-action1-deployment.md)
 
 I built a virtualized enterprise IT environment to develop practical experience in help desk support, Windows system administration, identity and access management, network troubleshooting, and endpoint security.
 
@@ -135,13 +137,14 @@ flowchart TD
 
     Internet --- Gateway
     DC <-->|Action1 Agent| Action1
+    Client <-->|Action1 Agent| Action1
 ```
 
 The domain controller provides centralized authentication, DNS resolution, Group Policy management, and file services.
 
 The Windows 11 workstation serves as an employee endpoint for testing domain authentication, account restrictions, network connectivity, and shared resource access.
 
-Action1 provides centralized endpoint visibility and patch management capabilities for the enrolled server.
+Action1 provides centralized endpoint visibility and patch management capabilities for the enrolled server and workstation.
 
 ---
 
@@ -158,9 +161,9 @@ Action1 provides centralized endpoint visibility and patch management capabiliti
 | 07 | File sharing, NTFS permissions and security groups | ✅ Completed |
 | 08 | Group Policy and desktop experience management | ✅ Completed |
 | 09 | Jira Service Management, account recovery, permissions and onboarding | ✅ Completed |
-| 10 | Action1 Active Directory deployment, asset and CVE management | ⏳ Planned |
+| 10 | Action1 discovery, endpoint deployment and update verification | ✅ Completed |
 
-**Overall Progress:** 90%
+**Overall Progress:** 100%
 
 ---
 
@@ -179,6 +182,7 @@ Each support case contains a detailed investigation, configuration evidence, tro
 | [07 - Windows 11 Disk Expansion](cases/07-disk-expansion.md) | Why did C: stay at 18.84 GB after I expanded the virtual disk to 80 GB? | Moved the recovery partition, extended C: to 79 GB and verified that Windows Recovery remained enabled. |
 | [08 - Group Policy Scope](cases/08-group-policy.md) | How did the Employees OU affect the same workstation for two users? | Of the two accounts tested, only Marc received the Control Panel restriction, limited power menu and assigned wallpaper. |
 | [09 - Jira Service Management](cases/09-jira-service-management.md) | Two access incidents and a new hire request | Restored Kevin’s sign-in and folder access, then provisioned and tested Daniel’s account. |
+| [10 - Action1 Deployment](cases/10-action1-deployment.md) | Can I manage both domain endpoints from one console? | Targeted both devices and verified the Windows 11 update and reboot log. |
 
 ### Jira ticket walkthroughs
 
@@ -566,7 +570,7 @@ I configured a one-time update deployment automation and reviewed the available 
 
 *Automation initiated and waiting for the endpoint to execute.*
 
-The final automation result remains pending verification. The endpoint dashboard reported that the server was already up to date.
+The initial server-only exercise captured a pending job. The console reported that the server was already up to date at that point.
 
 ### Reporting and Asset Auditing
 
@@ -577,6 +581,16 @@ I generated and exported a Managed Endpoints inventory report in HTML format for
 *Exported endpoint inventory stored in the Audits directory.*
 
 [View Full Investigation](cases/05-action1.md)
+
+---
+
+### Extending Action1 to Windows 11
+
+I configured Active Directory discovery for `jrosa.com` and targeted the domain controller and workstation in one update job. The workstation recorded a successful reboot at 7:56 PM. The overall job completed at 8:08 PM. The server’s individual result remains unverified.
+
+![Both endpoints connected and selected in Action1](evidence/case-10/06-targets.png)
+
+[Review the deployment timeline and endpoint results](cases/10-action1-deployment.md)
 
 ---
 
@@ -669,18 +683,16 @@ The following commands are relevant to the troubleshooting and administration pe
 
 ## Future Improvements
 
+- [ ] Check the server’s individual deployment result and refresh both endpoint inventories.
+- [ ] Use a dedicated Deployer service account with scoped permissions.
+
 - [ ] Compare Windows Settings access for Marc and Kevin.
 - [ ] Test additional department-based security groups.
 - [x] Verify file creation and modification permissions with Kevin.
 - [x] Compare Kevin’s access before and after restoring Tech membership.
 - [ ] Configure and verify file access auditing.
 - [ ] Verify effective domain account lockout settings.
-- [ ] Complete advanced Action1 deployment exercises.
 - [ ] Investigate CVE-based vulnerability management.
-- [ ] Verify patch automation execution results.
-- [ ] Enroll additional endpoints into Action1.
-- [ ] Expand help desk troubleshooting scenarios.
-- [ ] Complete the final technical report.
 
 ---
 
