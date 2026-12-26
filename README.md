@@ -16,6 +16,11 @@
 
 [GitHub Profile](https://github.com/jrosario179) • [Wazuh SOC Home Lab](https://github.com/jrosario179/Wazuh-SOC-Home-Lab)
 
+## Full Technical Report
+
+[Download the complete technical report (Word)](docs/IT-Help-Desk-Lab-Final.docx)
+
+43 pages of technical documentation covering all 10 lab modules, including 102 figures and troubleshooting evidence.
 ---
 
 ## Project Overview
